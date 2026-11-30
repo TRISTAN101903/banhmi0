@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
+import compression from 'compression';
 import path from 'path';
 import fs from 'fs';
 import { config } from './config/index.js';
@@ -39,6 +40,7 @@ app.use(cors({
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 }));
+app.use(compression());
 app.use(morgan('dev'));
 app.use(express.json({ limit: '100kb' }));
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
@@ -48,9 +50,9 @@ const uploadsPath = config.uploadsDir;
 if (!fs.existsSync(uploadsPath)) {
   fs.mkdirSync(uploadsPath, { recursive: true });
 }
-app.use('/uploads', express.static(uploadsPath));
+app.use('/uploads', express.static(uploadsPath, { maxAge: '1d' }));
 // Ảnh thương hiệu đi kèm mã nguồn (khi DATA_DIR trỏ sang ổ đĩa riêng)
-app.use('/uploads', express.static(path.resolve(config.workspaceRoot, 'uploads')));
+app.use('/uploads', express.static(path.resolve(config.workspaceRoot, 'uploads'), { maxAge: '1d' }));
 
 // Serve the built frontend (enables single-service deploy: Render/Railway/VPS
 // serve both API and static site from one process). Skipped in local dev
@@ -59,7 +61,14 @@ app.use('/uploads', express.static(path.resolve(config.workspaceRoot, 'uploads')
 const frontendDistPath = path.resolve(config.workspaceRoot, 'frontend/dist');
 const hasFrontendBuild = fs.existsSync(frontendDistPath);
 if (hasFrontendBuild) {
-  app.use(express.static(frontendDistPath));
+  // File build có mã băm trong tên: cache 1 năm. index.html luôn kiểm tra lại để cập nhật bản mới.
+  app.use('/assets', express.static(path.join(frontendDistPath, 'assets'), { maxAge: '1y', immutable: true }));
+  app.use(express.static(frontendDistPath, {
+    maxAge: '1d',
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) res.setHeader('Cache-Control', 'no-cache');
+    },
+  }));
 }
 
 // API Routes

@@ -197,6 +197,8 @@ export const HomePage: React.FC = () => {
             <img
               src={conceptImageUrl}
               alt="Trưng bày cửa hàng BÁNH MÌ 0"
+              loading="lazy"
+              decoding="async"
               className="w-full h-[320px] sm:h-[480px] lg:h-[540px] object-cover transition-transform duration-700 group-hover:scale-102"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-6 sm:p-10">

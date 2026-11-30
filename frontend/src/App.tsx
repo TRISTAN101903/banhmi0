@@ -14,14 +14,14 @@ import { IntroSplash } from './components/customer/IntroSplash.js';
 // Pages
 import { HomePage } from './pages/HomePage.js';
 import { MenuPage } from './pages/MenuPage.js';
-import { ProductDetailPage } from './pages/ProductDetailPage.js';
-import { CheckoutPage } from './pages/CheckoutPage.js';
-import { OrderTrackingPage } from './pages/OrderTrackingPage.js';
-import { LoginPage } from './pages/LoginPage.js';
-import { RegisterPage } from './pages/RegisterPage.js';
-import { ProfilePage } from './pages/ProfilePage.js';
-import { AdminDashboard } from './pages/admin/AdminDashboard.js';
-import { ShipperPortal } from './pages/shipper/ShipperPortal.js';
+const ProductDetailPage = React.lazy(() => import('./pages/ProductDetailPage.js').then((m) => ({ default: m.ProductDetailPage })));
+const CheckoutPage = React.lazy(() => import('./pages/CheckoutPage.js').then((m) => ({ default: m.CheckoutPage })));
+const OrderTrackingPage = React.lazy(() => import('./pages/OrderTrackingPage.js').then((m) => ({ default: m.OrderTrackingPage })));
+const LoginPage = React.lazy(() => import('./pages/LoginPage.js').then((m) => ({ default: m.LoginPage })));
+const RegisterPage = React.lazy(() => import('./pages/RegisterPage.js').then((m) => ({ default: m.RegisterPage })));
+const ProfilePage = React.lazy(() => import('./pages/ProfilePage.js').then((m) => ({ default: m.ProfilePage })));
+const AdminDashboard = React.lazy(() => import('./pages/admin/AdminDashboard.js').then((m) => ({ default: m.AdminDashboard })));
+const ShipperPortal = React.lazy(() => import('./pages/shipper/ShipperPortal.js').then((m) => ({ default: m.ShipperPortal })));
 
 export const App: React.FC = () => {
   const [showIntro, setShowIntro] = useState(() => {
@@ -47,6 +47,7 @@ export const App: React.FC = () => {
               <CartDrawer />
 
               <main className="flex-1">
+                <React.Suspense fallback={<div className="py-24 text-center text-xs text-brand-brown/50">Đang tải...</div>}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
                   <Route path="/menu" element={<MenuPage />} />
@@ -60,6 +61,7 @@ export const App: React.FC = () => {
                   <Route path="/shipper" element={<ShipperPortal />} />
                   <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
+                </React.Suspense>
               </main>
 
               <Footer />
