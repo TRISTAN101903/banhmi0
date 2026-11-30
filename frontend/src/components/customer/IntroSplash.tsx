@@ -1,87 +1,87 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useStoreSettings } from '../../context/StoreSettingsContext.js';
 
 interface IntroSplashProps {
   onComplete: () => void;
 }
 
+const SHOW_MS = 3200;
+
 export const IntroSplash: React.FC<IntroSplashProps> = ({ onComplete }) => {
   const [leaving, setLeaving] = useState(false);
-  const { logoUrl, showcaseUrl, settings } = useStoreSettings();
-  const navigate = useNavigate();
+  const [started, setStarted] = useState(false);
+  const { logoUrl, settings } = useStoreSettings();
 
-  const close = (to?: string) => {
+  const close = () => {
     if (leaving) return;
     setLeaving(true);
-    window.setTimeout(() => {
-      onComplete();
-      if (to) navigate(to);
-    }, 650);
+    window.setTimeout(onComplete, 600);
   };
 
   useEffect(() => {
-    const timer = window.setTimeout(() => close(), 4500);
-    return () => window.clearTimeout(timer);
+    const kick = window.setTimeout(() => setStarted(true), 30);
+    const timer = window.setTimeout(close, SHOW_MS);
+    return () => {
+      window.clearTimeout(kick);
+      window.clearTimeout(timer);
+    };
   }, []);
 
   const hours = settings.STORE_HOURS || '06:00 – 21:00 (Thứ 2 – Chủ Nhật)';
-  const address = settings.STORE_ADDRESS || '';
 
   return (
     <div
       role="dialog"
       aria-label="Giới thiệu BÁNH MÌ 0"
-      className={`fixed inset-0 z-50 flex flex-col md:flex-row bg-brand-brown-dark text-white transition-transform duration-700 ease-in-out motion-reduce:transition-none ${
-        leaving ? '-translate-y-full' : 'translate-y-0'
+      onClick={close}
+      className={`fixed inset-0 z-50 flex flex-col items-center justify-center bg-brand-cream text-brand-brown px-6 cursor-pointer transition-opacity duration-500 motion-reduce:transition-none ${
+        leaving ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >
-      <div className="relative h-[44%] md:h-full md:w-1/2 overflow-hidden bg-brand-brown">
-        <img
-          src={showcaseUrl}
-          alt="Quầy bánh mì BÁNH MÌ 0"
-          decoding="async"
-          className="w-full h-full object-cover"
-        />
-      </div>
+      <div className="flex flex-col items-center text-center max-w-md animate-fade-in">
+        <div className="p-1.5 rounded-full border border-brand-brown/25">
+          <img
+            src={logoUrl}
+            alt="Logo BÁNH MÌ 0"
+            className="w-32 h-32 sm:w-40 sm:h-40 rounded-full object-cover border-2 border-brand-brown"
+          />
+        </div>
 
-      <div className="flex-1 md:w-1/2 flex flex-col justify-center px-7 sm:px-12 lg:px-20 py-8">
-        <img
-          src={logoUrl}
-          alt="Logo BÁNH MÌ 0"
-          className="w-14 h-14 rounded-full object-cover border border-white/30 mb-6"
-        />
-
-        <h1 className="text-4xl sm:text-5xl font-extrabold leading-tight">
-          BÁNH MÌ <span className="text-[#E8553A]">0</span>
+        <h1 className="mt-8 text-4xl sm:text-5xl font-extrabold tracking-tight">
+          BÁNH MÌ <span className="text-brand-red">0</span>
         </h1>
 
-        <p className="mt-4 text-lg sm:text-xl text-brand-cream max-w-md leading-relaxed">
+        <div className="my-5 w-10 h-px bg-brand-brown/30" />
+
+        <p className="text-lg sm:text-xl font-semibold text-brand-brown">
+          Tròn vị mỗi ngày, nóng giòn từng ổ
+        </p>
+
+        <p className="mt-3 text-sm sm:text-base text-brand-brown/70 leading-relaxed">
           Bánh mì nướng nóng liên tục trong ngày. Không bán bánh cũ nguội.
         </p>
 
-        <div className="mt-6 space-y-1 text-sm text-brand-cream/70">
-          <p>Mở cửa: {hours}</p>
-          {address && <p>{address}</p>}
-        </div>
-
-        <div className="mt-8 flex flex-wrap items-center gap-4">
-          <button
-            type="button"
-            onClick={() => close('/menu')}
-            className="px-7 py-3 rounded-full bg-brand-cream text-brand-brown-dark font-bold text-sm hover:bg-white transition-colors"
-          >
-            Xem thực đơn
-          </button>
-          <button
-            type="button"
-            onClick={() => close()}
-            className="text-sm font-semibold text-brand-cream/80 hover:text-white underline underline-offset-4 py-2"
-          >
-            Vào trang chủ
-          </button>
-        </div>
+        <p className="mt-6 text-xs text-brand-brown/55">Mở cửa: {hours}</p>
       </div>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          close();
+        }}
+        className="absolute bottom-8 text-xs font-medium text-brand-brown/60 hover:text-brand-brown underline underline-offset-4 py-2 px-4"
+      >
+        Bỏ qua
+      </button>
+
+      <div
+        className="absolute bottom-0 left-0 h-1 bg-brand-red ease-linear"
+        style={{
+          width: started ? '100%' : '0%',
+          transition: `width ${SHOW_MS}ms linear`,
+        }}
+      />
     </div>
   );
 };
